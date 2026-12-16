@@ -15,6 +15,19 @@ export interface BotGuardLogBinding extends AttIdsRaw {
   e: EngagementType;
 }
 
+export type WebPoSignalOutputFunction = (buffer: Uint8Array) => Promise<(contentBinding: Uint8Array) => Promise<Uint8Array | undefined>>;
+export type WebPoSignalOutput = (WebPoSignalOutputFunction | undefined)[];
+
+export interface BotGuardWebPoBinding {
+  contentBinding: BotGuardIntegrityBinding;
+  webPoSignalOutput: WebPoSignalOutput;
+}
+
+export type BotGuardIntegrityBinding = {
+  e: Extract<EngagementType, 'ENGAGEMENT_TYPE_INTEGRITY_GENERATION'>;
+  c: string;
+};
+
 export interface BotGuardSessionTokenBinding {
   atr_challenge: string;
 }

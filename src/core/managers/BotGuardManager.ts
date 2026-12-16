@@ -2,7 +2,7 @@ import type Innertube from '../../Innertube.js';
 import type RunAttestationCommand from '../../parser/classes/commands/RunAttestationCommand.js';
 import type { AttIdsRaw } from '../../parser/classes/commands/RunAttestationCommand.js';
 import type { IGetChallengeResponse, RawNode } from '../../parser/index.js';
-import type { BotGuardChallengeInfo, BotGuardSolver, BotGuardSolverChallenge, BotGuardLogBinding, BotGuardSessionTokenBinding } from '../../types/BotGuard.js';
+import type { BotGuardChallengeInfo, BotGuardSolver, BotGuardSolverChallenge, BotGuardLogBinding, BotGuardSessionTokenBinding, BotGuardWebPoBinding, WebPoSignalOutput } from '../../types/BotGuard.js';
 import type { EngagementType, InnerTubeClient } from '../../types/Misc.js';
 import { InnertubeError } from '../../utils/Utils.js';
 import type { PartialContext } from '../index.js';
@@ -188,17 +188,35 @@ export default class BotGuardManager {
   }
 
   /**
-   * Fetches an integrity token.
+   * Fetches an integrity token and web PO signal output
    * @param botguard_solver - The BotGuard challenge solver
    * @param challenge - The BotGuard challenge info
    */
-  async fetchIntegrityToken(botguard_solver: BotGuardSolver<BotGuardLogBinding>, challenge: BotGuardChallengeInfo) {
-    const binding: BotGuardLogBinding = {
-      c: challenge.challenge,
-      e: 'ENGAGEMENT_TYPE_INTEGRITY_GENERATION'
+  async fetchIntegrityToken(botguard_solver: BotGuardSolver<BotGuardWebPoBinding>, challenge: BotGuardChallengeInfo) {
+    const web_po_signal_output: WebPoSignalOutput = [];
+    const binding: BotGuardWebPoBinding = {
+      contentBinding: {
+        e: 'ENGAGEMENT_TYPE_INTEGRITY_GENERATION',
+        c: challenge.challenge
+      },
+      webPoSignalOutput: web_po_signal_output
     };
     const web_response = await botguard_solver.solve(challenge.bg_challenge, binding);
+    if (web_po_signal_output.length === 0)
+      throw new InnertubeError('BotGuard solver did not fill webPoSignalOutput');
+    return {
+      web_response,
+      web_po_signal_output,
+      integrity_token_response: await this.logIntegrityToken(challenge, web_response)
+    };
+  }
 
+  /**
+   * Fetches an integrity token for a solved BotGuard response
+   * @param challenge - The BotGuard challenge
+   * @param web_response - The BotGuard snapshot response
+   */
+  async logIntegrityToken(challenge: BotGuardChallengeInfo, web_response: string) {
     return await this.#innertube.actions.execute('/att/log', {
       parse: true,
       challenge: challenge.challenge,
