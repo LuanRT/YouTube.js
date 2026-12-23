@@ -45,7 +45,7 @@ export default class ShortsLockupView extends YTNode {
       secondary_text: data.overlayMetadata.secondaryText ? Text.fromAttributed(data.overlayMetadata.secondaryText) : undefined,
       second_row: data.overlayMetadata.secondRow
         ? {
-          metadata_parts: data.overlayMetadata.secondRow.metadataParts ? data.overlayMetadata.secondRow.metadataParts.map((part: any) => Text.fromAttributed(part.text)) : undefined
+          metadata_parts: data.overlayMetadata.secondRow.metadataParts?.map((part: any) => Text.fromAttributed(part.text))
         }
         : undefined
     };
