@@ -368,6 +368,15 @@ function introspect2(classdata: unknown) {
   return introspectKeysSecondPass(key_info);
 }
 
+// Lists the types in the key info, replacing objects (and arrays of them) with the types nested in them
+function flattenKeyInfo(key_info: KeyInfo): InferenceType[] {
+  return key_info.flatMap(([ , value ]) => {
+    if (value.type === 'object') return flattenKeyInfo(value.keys);
+    if (value.type === 'array' && value.array_type === 'object') return flattenKeyInfo(value.items.keys);
+    return [ value ];
+  });
+}
+
 /**
  * Introspect an example of a class in order to determine its key info and dependencies
  * @param classdata - The example of the class
@@ -376,7 +385,7 @@ function introspect2(classdata: unknown) {
 export function introspect(classdata: unknown) {
   const key_info = introspect2(classdata);
   const dependencies = new Map<string, any>();
-  for (const [ , value ] of key_info) {
+  for (const value of flattenKeyInfo(key_info)) {
     if (value.type === 'renderer' || (value.type === 'array' && value.array_type === 'renderer'))
       for (const renderer of value.renderers) {
         const example = RENDERER_EXAMPLES[renderer];
@@ -773,23 +782,13 @@ export function mergeKeyInfo(key_info: KeyInfo, new_key_info: KeyInfo) {
       case 'renderer':
         {
           if (new_type.type !== 'renderer') continue;
-          const union_map = {
-            ...type.renderers,
-            ...new_type.renderers
-          };
           const either_optional = type.optional || new_type.optional;
           const resolved_key: InferenceType = {
             type: 'renderer',
-            renderers: union_map,
+            renderers: Array.from(new Set([ ...type.renderers, ...new_type.renderers ])),
             optional: either_optional
           };
-          const did_change = JSON.stringify({
-            ...resolved_key,
-            renderers: Object.keys(resolved_key.renderers)
-          }) !== JSON.stringify({
-            ...type,
-            renderers: Object.keys(type.renderers)
-          });
+          const did_change = JSON.stringify(resolved_key) !== JSON.stringify(type);
           if (did_change) changed_keys.set(key, resolved_key);
         }
         break;
@@ -812,24 +811,14 @@ export function mergeKeyInfo(key_info: KeyInfo, new_key_info: KeyInfo) {
                 });
                 continue;
               }
-              const union_map = {
-                ...type.renderers,
-                ...new_type.renderers
-              };
               const either_optional = type.optional || new_type.optional;
               const resolved_key: InferenceType = {
                 type: 'array',
                 array_type: 'renderer',
-                renderers: union_map,
+                renderers: Array.from(new Set([ ...type.renderers, ...new_type.renderers ])),
                 optional: either_optional
               };
-              const did_change = JSON.stringify({
-                ...resolved_key,
-                renderers: Object.keys(resolved_key.renderers)
-              }) !== JSON.stringify({
-                ...type,
-                renderers: Object.keys(type.renderers)
-              });
+              const did_change = JSON.stringify(resolved_key) !== JSON.stringify(type);
               if (did_change) changed_keys.set(key, resolved_key);
             }
             break;
