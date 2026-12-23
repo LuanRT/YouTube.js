@@ -21,6 +21,9 @@ export default class ShortsLockupView extends YTNode {
   overlay_metadata: {
     primary_text?: Text;
     secondary_text?: Text;
+    second_row?: {
+      metadata_parts?: Text[];
+    };
   };
   inline_player_data?: NavigationEndpoint;
   badge?: BadgeView | null;
@@ -39,7 +42,12 @@ export default class ShortsLockupView extends YTNode {
 
     this.overlay_metadata = {
       primary_text: data.overlayMetadata.primaryText ? Text.fromAttributed(data.overlayMetadata.primaryText) : undefined,
-      secondary_text: data.overlayMetadata.secondaryText ? Text.fromAttributed(data.overlayMetadata.secondaryText) : undefined
+      secondary_text: data.overlayMetadata.secondaryText ? Text.fromAttributed(data.overlayMetadata.secondaryText) : undefined,
+      second_row: data.overlayMetadata.secondRow
+        ? {
+          metadata_parts: data.overlayMetadata.secondRow.metadataParts?.map((part: any) => Text.fromAttributed(part.text))
+        }
+        : undefined
     };
 
     if (data.inlinePlayerData?.onVisible) {
