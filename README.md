@@ -54,6 +54,28 @@ const innertube = await Innertube.create(/* options */);
 
 For detailed usage, read the [YouTube.js Guide and API Documentation](https://ytjs.dev).
 
+### Cloudflare Workers
+
+Import `youtubei.js/cf-worker` in a Worker to use the runtime's Fetch and Web Crypto APIs. Create the client inside the request handler. This example only needs search suggestions, so it builds the session locally and skips the player and configuration requests.
+
+```ts
+import { Innertube } from 'youtubei.js/cf-worker';
+
+export default {
+  async fetch() {
+    const innertube = await Innertube.create({
+      generate_session_locally: true,
+      retrieve_innertube_config: false,
+      retrieve_player: false
+    });
+    const suggestions = await innertube.getSearchSuggestions('javascript');
+    return Response.json(suggestions);
+  }
+};
+```
+
+If your framework provides a custom fetch function, pass it to `Innertube.create({ fetch: customFetch })`.
+
 ## Contributing
 All contributions are welcome, big or small. If you want to contribute, take a look at the [issues page](https://github.com/LuanRT/YouTube.js/issues) and our [guidelines](https://github.com/LuanRT/YouTube.js/blob/main/CONTRIBUTING.md).
 
