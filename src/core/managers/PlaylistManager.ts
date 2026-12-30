@@ -262,7 +262,7 @@ export default class PlaylistManager {
     if (!this.#actions.session.logged_in)
       throw new InnertubeError('You must be signed in to perform this operation.');
 
-    const payload = { playlist_id, actions: [] as Record<string, any>[] };
+    const payload = { playlistId: playlist_id, actions: [] as Record<string, any>[] };
 
     payload.actions.push({
       action: 'ACTION_SET_PLAYLIST_NAME',
