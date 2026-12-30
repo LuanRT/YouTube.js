@@ -1,5 +1,12 @@
 # Changelog
 
+## [18.3.1](https://github.com/LuanRT/YouTube.js/compare/v18.3.0...v18.3.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **parser:** Add `second_row` to `ShortsLockupView` `overlay_metadata` ([#1336](https://github.com/LuanRT/YouTube.js/issues/1336)) ([f31c6f1](https://github.com/LuanRT/YouTube.js/commit/f31c6f11a1c110234dc59b1a9fb8875d93022a8a))
+
 ## [18.3.0](https://github.com/LuanRT/YouTube.js/compare/v18.2.0...v18.3.0) (2026-10-23)
 
 
