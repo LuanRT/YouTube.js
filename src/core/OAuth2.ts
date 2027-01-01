@@ -188,10 +188,16 @@ export default class OAuth2 {
 
     await this.removeCache();
 
-    const url = this.AUTH_SERVER_REVOKE_TOKEN_URL;
-    url.searchParams.set('token', this.oauth2_tokens.access_token);
-
-    return this.#session.http.fetch_function(url, { method: 'POST' });
+    // Match the TV client: revoke the refresh token (revoking only the
+    // access token leaves the refresh token usable), sent as JSON in the
+    // request body rather than as a query parameter.
+    return this.#session.http.fetch_function(this.AUTH_SERVER_REVOKE_TOKEN_URL, {
+      body: JSON.stringify({ token: this.oauth2_tokens.refresh_token }),
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
   }
 
   async refreshAccessToken(): Promise<void> {
